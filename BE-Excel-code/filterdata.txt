@@ -1,0 +1,19 @@
+type	value	label	min_rupees	max_rupees	sort_field	sort_direction
+category	Apartment
+category	Villa
+category	Plots
+category	Farm Land
+zone	Chennai North
+zone	Chennai South
+zone	Chennai Central
+zone	OMR & ECR
+zone	Chengalpattu
+zone	Kanchipuram
+zone	Thiruvallur
+price	below_1cr	Below ₹1 Cr	0	9999999
+price	1cr_to_2cr	₹1 Cr to ₹2 Cr	10000000	20000000
+price	above_2cr	Above ₹2 Cr	20000001
+sort	featured	Featured First			featured	desc
+sort	price_low	Price: Low to High			priceInRupees	asc
+sort	price_high	Price: High to Low			priceInRupees	desc
+sort	area	Area: Largest First			areaSqFt	desc

@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { PropertyCategory, ChennaiZone, PriceBracket } from '../types';
+import React, { useEffect, useState } from 'react';
+import { fetchDropdowns, LabeledValue } from '../lib/listings';
 import {
   Search,
   Building,
@@ -15,9 +15,9 @@ import {
 
 interface HeroSearchProps {
   onSearch: (filters: {
-    category: PropertyCategory | 'all';
-    zone: ChennaiZone | 'all';
-    priceBracket: PriceBracket;
+    category: string;
+    zone: string;
+    priceBracket: string;
     bhk: number | 'all';
     searchQuery: string;
   }) => void;
@@ -30,11 +30,26 @@ export const HeroSearch: React.FC<HeroSearchProps> = ({
   onExploreRewards,
   onOpenSiteVisit
 }) => {
-  const [selectedCategory, setSelectedCategory] = useState<PropertyCategory | 'all'>('all');
-  const [selectedZone, setSelectedZone] = useState<ChennaiZone | 'all'>('all');
-  const [selectedPrice, setSelectedPrice] = useState<PriceBracket>('all');
+  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [selectedZone, setSelectedZone] = useState('all');
+  const [selectedPrice, setSelectedPrice] = useState('all');
   const [selectedBhk, setSelectedBhk] = useState<number | 'all'>('all');
   const [query, setQuery] = useState('');
+  const [categories, setCategories] = useState<string[]>([]);
+  const [zones, setZones] = useState<string[]>([]);
+  const [prices, setPrices] = useState<LabeledValue[]>([]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchDropdowns(controller.signal)
+      .then((dropdowns) => {
+        setCategories(dropdowns.category || []);
+        setZones(dropdowns.zone || []);
+        setPrices(dropdowns.price || []);
+      })
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, []);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -102,58 +117,24 @@ export const HeroSearch: React.FC<HeroSearchProps> = ({
                   All Properties
                 </button>
 
-                <button
-                  type="button"
-                  onClick={() => setSelectedCategory('Apartment')}
-                  className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-all whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
-                    selectedCategory === 'Apartment'
-                      ? 'bg-neutral-900 text-white shadow-2xs'
-                      : 'text-neutral-600 hover:text-neutral-950 hover:bg-neutral-100'
-                  }`}
-                >
-                  <Building className="w-3.5 h-3.5" />
-                  <span>Apartments</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setSelectedCategory('Villa')}
-                  className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-all whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
-                    selectedCategory === 'Villa'
-                      ? 'bg-neutral-900 text-white shadow-2xs'
-                      : 'text-neutral-600 hover:text-neutral-950 hover:bg-neutral-100'
-                  }`}
-                >
-                  <Home className="w-3.5 h-3.5" />
-                  <span>Villas</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setSelectedCategory('Plots')}
-                  className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-all whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
-                    selectedCategory === 'Plots'
-                      ? 'bg-neutral-900 text-white shadow-2xs'
-                      : 'text-neutral-600 hover:text-neutral-950 hover:bg-neutral-100'
-                  }`}
-                >
-                  <LandPlot className="w-3.5 h-3.5" />
-                  <span>Plots</span>
-                </button>
-
-                {/* Added Farm Land Option */}
-                <button
-                  type="button"
-                  onClick={() => setSelectedCategory('Farm Land')}
-                  className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-all whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
-                    selectedCategory === 'Farm Land'
-                      ? 'bg-neutral-900 text-white shadow-2xs'
-                      : 'text-neutral-600 hover:text-neutral-950 hover:bg-neutral-100'
-                  }`}
-                >
-                  <Sprout className="w-3.5 h-3.5" />
-                  <span>Farm Land</span>
-                </button>
+                {categories.map((name) => {
+                  const Icon = name === 'Apartment' ? Building : name === 'Villa' ? Home : name === 'Plots' ? LandPlot : name === 'Farm Land' ? Sprout : null;
+                  return (
+                    <button
+                      key={name}
+                      type="button"
+                      onClick={() => setSelectedCategory(name)}
+                      className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-all whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
+                        selectedCategory === name
+                          ? 'bg-neutral-900 text-white shadow-2xs'
+                          : 'text-neutral-600 hover:text-neutral-950 hover:bg-neutral-100'
+                      }`}
+                    >
+                      {Icon && <Icon className="w-3.5 h-3.5" />}
+                      <span>{name}</span>
+                    </button>
+                  );
+                })}
               </div>
 
               {/* Search Inputs Grid */}
@@ -166,17 +147,13 @@ export const HeroSearch: React.FC<HeroSearchProps> = ({
                   </label>
                   <select
                     value={selectedZone}
-                    onChange={(e) => setSelectedZone(e.target.value as ChennaiZone | 'all')}
+                    onChange={(e) => setSelectedZone(e.target.value)}
                     className="w-full text-xs bg-white border border-neutral-300 rounded-md px-3 py-2.5 text-neutral-900 font-medium focus:ring-1 focus:ring-neutral-900 focus:border-neutral-900 focus:outline-none cursor-pointer"
                   >
                     <option value="all">All Metropolitan Zones</option>
-                    <option value="Chennai Central">Chennai Central (Anna Nagar, Kilpauk)</option>
-                    <option value="Chennai South">Chennai South (Velachery, Medavakkam)</option>
-                    <option value="Chennai North">Chennai North (Kolathur, Perambur)</option>
-                    <option value="OMR & ECR">OMR & ECR Coastal Corridor</option>
-                    <option value="Chengalpattu">Chenkalpattu (Chengalpattu)</option>
-                    <option value="Kanchipuram">Kanjipuram (Kanchipuram)</option>
-                    <option value="Thiruvallur">Thiruvalur (Thiruvallur)</option>
+                    {zones.map((name) => (
+                      <option key={name} value={name}>{name}</option>
+                    ))}
                   </select>
                 </div>
 
@@ -187,13 +164,13 @@ export const HeroSearch: React.FC<HeroSearchProps> = ({
                   </label>
                   <select
                     value={selectedPrice}
-                    onChange={(e) => setSelectedPrice(e.target.value as PriceBracket)}
+                    onChange={(e) => setSelectedPrice(e.target.value)}
                     className="w-full text-xs bg-white border border-neutral-300 rounded-md px-3 py-2.5 text-neutral-900 font-medium focus:ring-1 focus:ring-neutral-900 focus:border-neutral-900 focus:outline-none cursor-pointer"
                   >
                     <option value="all">Any Price</option>
-                    <option value="below_1cr">Below ₹1 Crore</option>
-                    <option value="1cr_to_2cr">₹1 Crore – ₹2 Crore</option>
-                    <option value="above_2cr">Above ₹2 Crore</option>
+                    {prices.map((item) => (
+                      <option key={item.value} value={item.value}>{item.label}</option>
+                    ))}
                   </select>
                 </div>
 

@@ -1,8 +1,10 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowRight } from 'lucide-react';
-import { CHENNAI_PROPERTIES } from '../data/properties';
+import { Property } from '../types';
+import { fetchListings } from '../lib/listings';
 import { HeroSearch } from '../components/HeroSearch';
 import { RoadmapSection } from '../components/RoadmapSection';
 import { RewardsSection } from '../components/RewardsSection';
@@ -12,6 +14,19 @@ import { filtersToPath, useSite } from '../site/SiteContext';
 export function HomeView() {
   const router = useRouter();
   const { openSiteVisit, inspectProperty, goToPage } = useSite();
+  const [total, setTotal] = useState(0);
+  const [featured, setFeatured] = useState<Property[]>([]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchListings({ sort: 'featured' }, controller.signal)
+      .then((result) => {
+        setTotal(result.total);
+        setFeatured(result.properties.filter((property) => property.featured).slice(0, 3));
+      })
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, []);
 
   return (
     <div>
@@ -40,13 +55,13 @@ export function HomeView() {
               onClick={() => goToPage('listings')}
               className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand hover:text-neutral-950 cursor-pointer"
             >
-              <span>Explore Full Portfolio ({CHENNAI_PROPERTIES.length})</span>
+              <span>Explore Full Portfolio ({total})</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
-            {CHENNAI_PROPERTIES.slice(0, 3).map((prop) => (
+            {featured.map((prop) => (
               <div
                 key={prop.id}
                 className="bg-white rounded-xl border border-neutral-200 overflow-hidden hover:border-neutral-400 transition-all flex flex-col justify-between group shadow-2xs"

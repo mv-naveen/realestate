@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { ActivePage, EnquiryRecord, Property, PropertyCategory, ChennaiZone, PriceBracket } from '../types';
+import { ActivePage, EnquiryRecord, Property } from '../types';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 import { PropertyDetailModal } from '../components/PropertyDetailModal';
@@ -27,9 +27,9 @@ export function pageFromPath(pathname: string): ActivePage {
 }
 
 export type SearchFilters = {
-  category: PropertyCategory | 'all';
-  zone: ChennaiZone | 'all';
-  priceBracket: PriceBracket;
+  category: string;
+  zone: string;
+  priceBracket: string;
   bhk: number | 'all';
   searchQuery: string;
 };

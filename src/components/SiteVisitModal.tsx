@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Property, EnquiryRecord } from '../types';
-import { CHENNAI_PROPERTIES } from '../data/properties';
+import { fetchListings } from '../lib/listings';
 import { X, CheckCircle2, Phone, User, Mail } from 'lucide-react';
 
 interface SiteVisitModalProps {
@@ -16,7 +16,8 @@ export const SiteVisitModal: React.FC<SiteVisitModalProps> = ({
   selectedProperty,
   onBookingComplete
 }) => {
-  const [propertyId, setPropertyId] = useState<string>(selectedProperty?.id || CHENNAI_PROPERTIES[0].id);
+  const [properties, setProperties] = useState<Property[]>([]);
+  const [propertyId, setPropertyId] = useState<string>(selectedProperty?.id || '');
   const [buyerName, setBuyerName] = useState<string>('');
   const [mobileNumber, setMobileNumber] = useState<string>('');
   const [email, setEmail] = useState<string>('');
@@ -25,14 +26,24 @@ export const SiteVisitModal: React.FC<SiteVisitModalProps> = ({
 
   useEffect(() => {
     if (!isOpen) return;
-    setPropertyId(selectedProperty?.id || CHENNAI_PROPERTIES[0].id);
+    const controller = new AbortController();
     setErrorMessage('');
     setConfirmedRecord(null);
+    fetchListings({}, controller.signal)
+      .then((result) => {
+        setProperties(result.properties);
+        setPropertyId(selectedProperty?.id || result.properties[0]?.id || '');
+      })
+      .catch((fetchError) => {
+        if (fetchError.name === 'AbortError') return;
+        setErrorMessage(fetchError.message || 'Could not load properties');
+      });
+    return () => controller.abort();
   }, [isOpen, selectedProperty]);
 
   if (!isOpen) return null;
 
-  const currentProperty = CHENNAI_PROPERTIES.find((p) => p.id === propertyId) || CHENNAI_PROPERTIES[0];
+  const currentProperty = properties.find((p) => p.id === propertyId) || properties[0];
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -48,6 +59,11 @@ export const SiteVisitModal: React.FC<SiteVisitModalProps> = ({
     }
     if (email.trim() && !email.includes('@')) {
       setErrorMessage('Please enter a valid email address, or leave it blank.');
+      return;
+    }
+
+    if (!currentProperty) {
+      setErrorMessage('Select a property before submitting.');
       return;
     }
 
@@ -133,7 +149,7 @@ export const SiteVisitModal: React.FC<SiteVisitModalProps> = ({
                   onChange={(e) => setPropertyId(e.target.value)}
                   className="w-full text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-slate-800 font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none"
                 >
-                  {CHENNAI_PROPERTIES.map((p) => (
+                  {properties.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.title} ({p.locality} · {p.priceDisplay})
                     </option>
@@ -141,6 +157,7 @@ export const SiteVisitModal: React.FC<SiteVisitModalProps> = ({
                 </select>
               </div>
 
+              {currentProperty && (
               <div className="p-3.5 bg-neutral-50 border border-neutral-200 rounded-lg flex items-center gap-3">
                 <img
                   src={currentProperty.imageUrl}
@@ -153,6 +170,7 @@ export const SiteVisitModal: React.FC<SiteVisitModalProps> = ({
                   <div className="font-mono text-neutral-900 font-medium mt-0.5">{currentProperty.priceDisplay}</div>
                 </div>
               </div>
+              )}
 
               <div>
                 <label className="block font-bold text-slate-700 uppercase tracking-wider mb-1">

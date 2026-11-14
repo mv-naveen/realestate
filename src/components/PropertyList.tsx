@@ -1,26 +1,22 @@
-import React, { useState, useMemo } from 'react';
-import { Property, PropertyCategory, ChennaiZone, PriceBracket } from '../types';
-import { CHENNAI_PROPERTIES } from '../data/properties';
+import React, { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { Property } from '../types';
+import { fetchDropdowns, fetchListings, LabeledValue } from '../lib/listings';
 import {
-  Building,
-  Home,
   MapPin,
   Search,
-  Filter,
-  CheckCircle,
   Eye,
   SlidersHorizontal,
-  ChevronDown,
-  RotateCcw,
-  Sparkles
+  RotateCcw
 } from 'lucide-react';
 
 interface PropertyListProps {
-  initialCategory?: PropertyCategory | 'all';
-  initialZone?: ChennaiZone | 'all';
-  initialPrice?: PriceBracket;
+  initialCategory?: string;
+  initialZone?: string;
+  initialPrice?: string;
   initialBhk?: number | 'all';
   initialSearch?: string;
+  initialSort?: string;
   onOpenSiteVisit: (property?: Property) => void;
   onSelectProperty: (property: Property) => void;
 }
@@ -31,69 +27,85 @@ export const PropertyList: React.FC<PropertyListProps> = ({
   initialPrice = 'all',
   initialBhk = 'all',
   initialSearch = '',
+  initialSort = 'featured',
   onOpenSiteVisit,
   onSelectProperty
 }) => {
-  const [category, setCategory] = useState<PropertyCategory | 'all'>(initialCategory);
-  const [zone, setZone] = useState<ChennaiZone | 'all'>(initialZone);
-  const [priceBracket, setPriceBracket] = useState<PriceBracket>(initialPrice);
+  const router = useRouter();
+  const [category, setCategory] = useState(initialCategory);
+  const [zone, setZone] = useState(initialZone);
+  const [priceBracket, setPriceBracket] = useState(initialPrice);
   const [bhk, setBhk] = useState<number | 'all'>(initialBhk);
-  const [searchQuery, setSearchQuery] = useState<string>(initialSearch);
-  const [sortBy, setSortBy] = useState<'featured' | 'price_low' | 'price_high' | 'area'>('featured');
+  const [searchQuery, setSearchQuery] = useState(initialSearch);
+  const [debouncedSearch, setDebouncedSearch] = useState(initialSearch);
+  const [sortBy, setSortBy] = useState(initialSort);
+  const [categories, setCategories] = useState<string[]>([]);
+  const [zones, setZones] = useState<string[]>([]);
+  const [prices, setPrices] = useState<LabeledValue[]>([]);
+  const [sorts, setSorts] = useState<LabeledValue[]>([]);
+  const [properties, setProperties] = useState<Property[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [filterError, setFilterError] = useState('');
 
-  // Filter and Sort Engine
-  const filteredProperties = useMemo(() => {
-    return CHENNAI_PROPERTIES.filter((prop) => {
-      // Category filter
-      if (category !== 'all' && prop.category !== category) {
-        return false;
-      }
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedSearch(searchQuery), 300);
+    return () => window.clearTimeout(timer);
+  }, [searchQuery]);
 
-      // Zone filter
-      if (zone !== 'all' && prop.zone !== zone) {
-        return false;
-      }
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchDropdowns(controller.signal)
+      .then((dropdowns) => {
+        setCategories(dropdowns.category || []);
+        setZones(dropdowns.zone || []);
+        setPrices(dropdowns.price || []);
+        setSorts(dropdowns.sort || []);
+      })
+      .catch((fetchError) => {
+        if (fetchError.name === 'AbortError') return;
+        setFilterError(fetchError.message || 'Could not load filters');
+      });
+    return () => controller.abort();
+  }, []);
 
-      // Price Bracket filter
-      if (priceBracket === 'below_1cr' && prop.priceInRupees >= 10000000) {
-        return false;
-      }
-      if (priceBracket === '1cr_to_2cr' && (prop.priceInRupees < 10000000 || prop.priceInRupees > 20000000)) {
-        return false;
-      }
-      if (priceBracket === 'above_2cr' && prop.priceInRupees <= 20000000) {
-        return false;
-      }
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoading(true);
+    fetchListings({
+      category,
+      zone,
+      price: priceBracket,
+      bhk: bhk === 'all' ? 'all' : String(bhk),
+      q: debouncedSearch.trim(),
+      sort: sortBy
+    }, controller.signal)
+      .then((result) => {
+        setProperties(result.properties);
+        setError('');
+      })
+      .catch((fetchError) => {
+        if (fetchError.name === 'AbortError') return;
+        setProperties([]);
+        setError(fetchError.message || 'Could not load properties');
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
+  }, [category, zone, priceBracket, bhk, debouncedSearch, sortBy]);
 
-      // BHK filter
-      if (bhk !== 'all' && prop.bhk !== bhk) {
-        return false;
-      }
-
-      // Search Query
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase().replace('form land', 'farm land');
-        const matchesTitle = prop.title.toLowerCase().includes(q);
-        const matchesDev = prop.developer.toLowerCase().includes(q);
-        const matchesLocality = prop.locality.toLowerCase().includes(q);
-        const matchesZone = prop.zone.toLowerCase().includes(q) ||
-          (q.includes('chenkal') && prop.zone === 'Chengalpattu') ||
-          (q.includes('kanji') && prop.zone === 'Kanchipuram') ||
-          (q.includes('thiruval') && prop.zone === 'Thiruvallur');
-        const matchesCategory = prop.category.toLowerCase().includes(q);
-        if (!matchesTitle && !matchesDev && !matchesLocality && !matchesZone && !matchesCategory) {
-          return false;
-        }
-      }
-
-      return true;
-    }).sort((a, b) => {
-      if (sortBy === 'price_low') return a.priceInRupees - b.priceInRupees;
-      if (sortBy === 'price_high') return b.priceInRupees - a.priceInRupees;
-      if (sortBy === 'area') return b.areaSqFt - a.areaSqFt;
-      return (b.featured ? 1 : 0) - (a.featured ? 1 : 0);
-    });
-  }, [category, zone, priceBracket, bhk, searchQuery, sortBy]);
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (category !== 'all') params.set('category', category);
+    if (zone !== 'all') params.set('zone', zone);
+    if (priceBracket !== 'all') params.set('price', priceBracket);
+    if (bhk !== 'all') params.set('bhk', String(bhk));
+    if (debouncedSearch.trim()) params.set('q', debouncedSearch.trim());
+    if (sortBy && sortBy !== 'featured') params.set('sort', sortBy);
+    const query = params.toString();
+    router.replace(query ? `/properties?${query}` : '/properties', { scroll: false });
+  }, [category, zone, priceBracket, bhk, debouncedSearch, sortBy, router]);
 
   const handleResetFilters = () => {
     setCategory('all');
@@ -101,6 +113,7 @@ export const PropertyList: React.FC<PropertyListProps> = ({
     setPriceBracket('all');
     setBhk('all');
     setSearchQuery('');
+    setSortBy('featured');
   };
 
   return (
@@ -109,13 +122,6 @@ export const PropertyList: React.FC<PropertyListProps> = ({
         
         {/* Header Breadcrumb & Title */}
         <div className="mb-10">
-          <div className="flex items-center gap-2 text-[10px] font-mono tracking-[0.2em] uppercase text-neutral-500 mb-2.5">
-            <span>Chennai Metropolitan Area</span>
-            <span>/</span>
-            <span className="text-neutral-900 font-bold">Verified Asset Portfolio</span>
-            <span>/</span>
-            <span>Direct Developer Registry</span>
-          </div>
           <h1 className="text-3xl sm:text-4xl lg:text-[2.6rem] font-medium text-neutral-950 tracking-tight font-['Cormorant_Garamond',serif]">
             Verified Properties in Chennai & Greater Regions
           </h1>
@@ -150,40 +156,19 @@ export const PropertyList: React.FC<PropertyListProps> = ({
                     category === 'all' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  All ({CHENNAI_PROPERTIES.length})
+                  All
                 </button>
-                <button
-                  onClick={() => setCategory('Apartment')}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
-                    category === 'Apartment' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  Apartments
-                </button>
-                <button
-                  onClick={() => setCategory('Villa')}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
-                    category === 'Villa' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  Villas
-                </button>
-                <button
-                  onClick={() => setCategory('Plots')}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
-                    category === 'Plots' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  Plots
-                </button>
-                <button
-                  onClick={() => setCategory('Farm Land')}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
-                    category === 'Farm Land' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  Farm Land
-                </button>
+                {categories.map((name) => (
+                  <button
+                    key={name}
+                    onClick={() => setCategory(name)}
+                    className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                      category === name ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    {name}
+                  </button>
+                ))}
               </div>
 
               {/* Reset Filters */}
@@ -206,17 +191,13 @@ export const PropertyList: React.FC<PropertyListProps> = ({
                 </span>
                 <select
                   value={zone}
-                  onChange={(e) => setZone(e.target.value as ChennaiZone | 'all')}
+                  onChange={(e) => setZone(e.target.value)}
                   className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 text-slate-800 font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none cursor-pointer"
                 >
                   <option value="all">All Chennai & Suburbs</option>
-                  <option value="Chennai Central">Chennai Central (Anna Nagar, Kilpauk)</option>
-                  <option value="Chennai South">Chennai South (Velachery, Medavakkam)</option>
-                  <option value="Chennai North">Chennai North (Kolathur, Perambur)</option>
-                  <option value="OMR & ECR">OMR & ECR Corridor</option>
-                  <option value="Chengalpattu">Chenkalpattu (Chengalpattu)</option>
-                  <option value="Kanchipuram">Kanjipuram (Kanchipuram)</option>
-                  <option value="Thiruvallur">Thiruvalur (Thiruvallur)</option>
+                  {zones.map((name) => (
+                    <option key={name} value={name}>{name}</option>
+                  ))}
                 </select>
               </div>
 
@@ -227,13 +208,13 @@ export const PropertyList: React.FC<PropertyListProps> = ({
               </span>
               <select
                 value={priceBracket}
-                onChange={(e) => setPriceBracket(e.target.value as PriceBracket)}
+                onChange={(e) => setPriceBracket(e.target.value)}
                 className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 text-slate-800 font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none"
               >
                 <option value="all">All Budgets</option>
-                <option value="below_1cr">Below ₹1 Cr</option>
-                <option value="1cr_to_2cr">₹1 Cr to ₹2 Cr</option>
-                <option value="above_2cr">Above ₹2 Cr</option>
+                {prices.map((item) => (
+                  <option key={item.value} value={item.value}>{item.label}</option>
+                ))}
               </select>
             </div>
 
@@ -261,13 +242,13 @@ export const PropertyList: React.FC<PropertyListProps> = ({
               </span>
               <select
                 value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as any)}
+                onChange={(e) => setSortBy(e.target.value)}
                 className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 text-slate-800 font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none"
               >
-                <option value="featured">Featured First</option>
-                <option value="price_low">Price: Low to High</option>
-                <option value="price_high">Price: High to Low</option>
-                <option value="area">Area: Largest First</option>
+                {sorts.length === 0 && <option value={sortBy}>{sortBy}</option>}
+                {sorts.map((item) => (
+                  <option key={item.value} value={item.value}>{item.label}</option>
+                ))}
               </select>
             </div>
 
@@ -275,17 +256,28 @@ export const PropertyList: React.FC<PropertyListProps> = ({
 
         </div>
 
+        {filterError && (
+          <p className="text-xs text-rose-700 mb-4">{filterError}</p>
+        )}
+
         {/* Results Count & Zero Results State */}
         <div className="flex items-center justify-between text-xs text-neutral-500 mb-6 font-medium">
           <div>
-            Showing <strong className="text-neutral-950 font-bold">{filteredProperties.length}</strong> verified assets in Chennai & Greater Regions
+            Showing <strong className="text-neutral-950 font-bold">{loading ? '…' : properties.length}</strong> verified assets in Chennai & Greater Regions
           </div>
           <div className="text-neutral-800 font-semibold font-mono text-[11px] uppercase tracking-wider">
             Direct Developer Inventory · RERA Certified
           </div>
         </div>
 
-        {filteredProperties.length === 0 ? (
+        {error ? (
+          <div className="bg-white rounded-xl border border-neutral-200 p-12 text-center max-w-xl mx-auto shadow-2xs">
+            <h3 className="text-lg font-bold text-neutral-950">Could not load properties</h3>
+            <p className="text-xs text-neutral-600 mt-1.5 leading-relaxed">{error}</p>
+          </div>
+        ) : loading ? (
+          <div className="text-sm text-neutral-500">Loading properties…</div>
+        ) : properties.length === 0 ? (
           <div className="bg-white rounded-xl border border-neutral-200 p-12 text-center max-w-xl mx-auto shadow-2xs">
             <SlidersHorizontal className="w-9 h-9 text-neutral-400 mx-auto mb-3" />
             <h3 className="text-lg font-bold text-neutral-950">No properties match your current criteria</h3>
@@ -302,7 +294,7 @@ export const PropertyList: React.FC<PropertyListProps> = ({
         ) : (
           /* Properties Grid */
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-            {filteredProperties.map((prop) => (
+            {properties.map((prop) => (
                 <div
                   key={prop.id}
                   className="bg-white rounded-xl border border-neutral-200 overflow-hidden hover:border-neutral-400 transition-all flex flex-col justify-between group shadow-2xs"
