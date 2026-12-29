@@ -107,7 +107,5 @@ export const MEGA_PRIZE_INFO = {
   soldMilestone: 1000,
   currentSold: 742,
   prizes: ['Hyundai Creta / Tata Nexon EV', 'Royal Enfield Hunter 350', '2,400 Sq.Ft Villa Plot in Chennai Suburbs', 'Gold Sovereign Coins', 'Complete 3 BHK Modular Interior Fitment'],
-  cashbackMilestone: 1000,
-  currentMembers: 890,
   maxCashback: '₹1,00,000'
 };

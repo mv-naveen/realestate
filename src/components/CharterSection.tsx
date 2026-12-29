@@ -10,14 +10,14 @@ export function CharterSection({
   onReadCharter: () => void;
 }) {
   return (
-    <section className="py-20 bg-neutral-50/80 text-neutral-900 border-t border-neutral-200">
+    <section className="py-14 bg-neutral-50/80 text-neutral-900 border-t border-neutral-200 sm:py-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-8">
             <span className="text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-neutral-500">
               The TERVOONE Charter
             </span>
-            <h2 className="text-3xl sm:text-4xl font-medium text-neutral-950 tracking-tight mt-1 text-balance font-['Cormorant_Garamond',serif] leading-tight">
+            <h2 className="text-[1.75rem] sm:text-4xl font-medium text-neutral-950 tracking-tight mt-1 text-balance font-['Cormorant_Garamond',serif] leading-tight">
               Too Many Intermediaries. Too Much Confusion. Property Acquisition Should Be Simpler.
             </h2>
             <p className="mt-4 text-base text-neutral-600 leading-relaxed max-w-2xl font-normal">
@@ -27,16 +27,16 @@ export function CharterSection({
               We are not another transactional broker — we are your dedicated property acquisition partner.
             </p>
 
-            <div className="mt-8 flex flex-wrap gap-4">
+            <div className="mt-8 flex flex-col gap-3 md:flex-row md:flex-wrap md:gap-4">
               <button
                 onClick={onReadCharter}
-                className="px-6 py-3 text-xs font-bold uppercase tracking-wider bg-neutral-900 hover:bg-neutral-800 text-white rounded-md shadow-sm transition-all cursor-pointer"
+                className="w-full px-6 py-3 text-xs font-bold uppercase tracking-wider bg-neutral-900 hover:bg-neutral-800 text-white rounded-md shadow-sm transition-all cursor-pointer md:w-auto"
               >
-                Read Institutional Charter
+                Read Our Charter
               </button>
               <button
                 onClick={onOpenSiteVisit}
-                className="px-6 py-3 text-xs font-semibold uppercase tracking-wider bg-white hover:bg-neutral-100 text-neutral-900 border border-neutral-300 rounded-md transition-colors cursor-pointer"
+                className="w-full px-6 py-3 text-xs font-semibold uppercase tracking-wider bg-white hover:bg-neutral-100 text-neutral-900 border border-neutral-300 rounded-md transition-colors cursor-pointer md:w-auto"
               >
                 Enquire
               </button>

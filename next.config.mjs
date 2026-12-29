@@ -1,9 +1,15 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // The Vite app did not wrap the tree in StrictMode.
   reactStrictMode: false,
-  // Next writes an AGENTS.md on dev startup. This app does not use that file.
   agentRules: false,
+  async redirects() {
+    return [
+      { source: '/properties', destination: '/', permanent: false },
+      { source: '/partners', destination: '/', permanent: false },
+      { source: '/investors', destination: '/', permanent: false },
+      { source: '/roadmap', destination: '/', permanent: false },
+    ];
+  },
   async rewrites() {
     return [
       {

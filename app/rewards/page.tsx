@@ -7,8 +7,6 @@ export default function RewardsPage() {
   const { openSiteVisit } = useSite();
 
   return (
-    <div className="pt-6">
-      <RewardsSection onOpenSiteVisit={() => openSiteVisit()} />
-    </div>
+    <RewardsSection onOpenSiteVisit={() => openSiteVisit()} />
   );
 }

@@ -1,15 +1,16 @@
 import type { Metadata } from 'next';
 import '../src/index.css';
 import { SiteShell } from '../src/site/SiteContext';
+import { SITE } from '../src/config/site';
 
 export const metadata: Metadata = {
-  title: 'TERVOONE — One Platform. More Possibilities.',
+  title: `${SITE.brandName} — ${SITE.tagline}`,
   description:
-    'Property buying made simple, transparent, and rewarding in Chennai. Discover apartments, villas, and plots with zero lead selling, direct WhatsApp support, and exclusive community lifestyle rewards.',
+    `Property buying made simple, transparent, and rewarding in ${SITE.city}. Enquire with ${SITE.brandName}, or connect on WhatsApp and phone.`,
   openGraph: {
-    title: 'TERVOONE — One Platform. More Possibilities.',
+    title: `${SITE.brandName} — ${SITE.tagline}`,
     description:
-      'Property buying made simple, transparent, and rewarding in Chennai. Discover apartments, villas, and plots with zero lead selling, direct WhatsApp support, and exclusive community lifestyle rewards.',
+      `Property buying made simple, transparent, and rewarding in ${SITE.city}. Enquire with ${SITE.brandName}, or connect on WhatsApp and phone.`,
     type: 'website',
   },
   twitter: {

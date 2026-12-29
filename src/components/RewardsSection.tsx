@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { REWARD_CATEGORIES, MEGA_PRIZE_INFO } from '../data/rewards';
+import { ContactCtas } from './ContactCtas';
 import {
   ShoppingCart,
   Car,
@@ -11,12 +12,7 @@ import {
   Utensils,
   GraduationCap,
   TrendingUp,
-  Eye,
   Award,
-  WalletCards,
-  ArrowRight,
-  ShieldCheck,
-  CheckCircle2,
   ChevronRight
 } from 'lucide-react';
 
@@ -58,7 +54,7 @@ export const RewardsSection: React.FC<RewardsSectionProps> = ({ onOpenSiteVisit 
   const currentReward = REWARD_CATEGORIES.find((r) => r.id === selectedRewardId) || REWARD_CATEGORIES[0];
 
   return (
-    <section className="py-20 sm:py-28 bg-white text-neutral-900 border-b border-neutral-200">
+    <section className="py-14 sm:py-20 lg:py-28 bg-white text-neutral-900 border-b border-neutral-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header (MNC Editorial Layout) */}
@@ -67,7 +63,7 @@ export const RewardsSection: React.FC<RewardsSectionProps> = ({ onOpenSiteVisit 
             <span className="text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-neutral-500">
               Private Client Privileges & Community Rewards
             </span>
-            <h2 className="text-3xl sm:text-4xl lg:text-[2.6rem] font-medium text-neutral-950 tracking-tight mt-1 text-balance font-['Cormorant_Garamond',serif]">
+            <h2 className="text-[1.75rem] sm:text-4xl lg:text-[2.6rem] font-medium text-neutral-950 tracking-tight mt-1 text-balance font-['Cormorant_Garamond',serif]">
               More Value With Every Property You Acquire
             </h2>
             <p className="mt-3 text-sm sm:text-base text-neutral-600 max-w-2xl font-normal leading-relaxed">
@@ -75,19 +71,19 @@ export const RewardsSection: React.FC<RewardsSectionProps> = ({ onOpenSiteVisit 
             </p>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
-            <button
-              onClick={() => setShowFlyerModal(true)}
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-neutral-800 bg-white border border-neutral-300 rounded-md hover:bg-neutral-100 transition-colors shadow-2xs cursor-pointer"
-            >
-              <Eye className="w-4 h-4 text-neutral-700" />
-              <span>Inspect Community Flyer</span>
-            </button>
+          <div className="flex w-full flex-col gap-3 md:w-auto md:flex-row md:flex-wrap md:items-center">
+            <ContactCtas size="sm" stacked />
             <button
               onClick={onOpenSiteVisit}
-              className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white bg-neutral-900 rounded-md hover:bg-neutral-800 transition-colors shadow-xs cursor-pointer"
+              className="inline-flex w-full items-center justify-center gap-2 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white bg-neutral-900 rounded-md hover:bg-neutral-800 transition-colors shadow-xs cursor-pointer md:w-auto"
             >
-              <span>Unlock Client Status</span>
+              <span>Enquire</span>
+            </button>
+            <button
+              onClick={() => setShowFlyerModal(true)}
+              className="inline-flex w-full items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-neutral-800 bg-white border border-neutral-300 rounded-md hover:bg-neutral-100 transition-colors shadow-2xs cursor-pointer md:w-auto"
+            >
+              Community Flyer
             </button>
           </div>
         </div>
@@ -98,7 +94,7 @@ export const RewardsSection: React.FC<RewardsSectionProps> = ({ onOpenSiteVisit 
           {/* Milestone 1: 1,000 Transactions Milestone */}
           <div className="bg-neutral-50/70 border border-neutral-200/90 rounded-xl p-6 sm:p-8 flex flex-col justify-between">
             <div>
-              <div className="flex items-center justify-between pb-3 border-b border-neutral-200">
+              <div className="flex flex-col gap-1 pb-3 border-b border-neutral-200 sm:flex-row sm:items-center sm:justify-between">
                 <span className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-neutral-500">
                   Transaction Milestone Protocol
                 </span>
@@ -134,36 +130,25 @@ export const RewardsSection: React.FC<RewardsSectionProps> = ({ onOpenSiteVisit 
             </div>
           </div>
 
-          {/* Milestone 2: 1,000 Members Cashback */}
+          {/* Member Cashback */}
           <div className="bg-neutral-50/70 border border-neutral-200/90 rounded-xl p-6 sm:p-8 flex flex-col justify-between">
             <div>
-              <div className="flex items-center justify-between pb-3 border-b border-neutral-200">
+              <div className="flex flex-col gap-1 pb-3 border-b border-neutral-200 sm:flex-row sm:items-center sm:justify-between">
                 <span className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-neutral-500">
                   Client Capital Program
                 </span>
                 <span className="text-xs font-mono font-bold text-neutral-900">
-                  {MEGA_PRIZE_INFO.currentMembers} / {MEGA_PRIZE_INFO.cashbackMilestone} Members
+                  For Every Member
                 </span>
               </div>
 
               <h3 className="text-xl sm:text-2xl font-medium text-neutral-950 mt-4 font-['Cormorant_Garamond',serif] leading-snug">
-                Every 1,000 Members Unlocks Up to ₹1,00,000 Direct Acquisition Cashback
+                Every Member Unlocks Up to ₹1,00,000 Direct Acquisition Cashback
               </h3>
 
               <p className="text-xs sm:text-sm text-neutral-600 mt-2 leading-relaxed font-normal">
-                As the TERVOONE community expands, every 1,000 verified members unlocks up to ₹1,00,000 direct institutional cashback credited against subsequent real estate transactions across Tamil Nadu.
+                Every verified TERVOONE member can unlock up to ₹1,00,000 direct institutional cashback credited against subsequent real estate transactions across Tamil Nadu.
               </p>
-
-              {/* Discrete Progress Bar */}
-              <div className="mt-6">
-                <div className="flex justify-between text-xs text-neutral-600 mb-2 font-mono">
-                  <span>Community Capital Maturation</span>
-                  <span className="text-brand font-bold">89.0%</span>
-                </div>
-                <div className="w-full bg-neutral-200 rounded-full h-1">
-                  <div className="bg-brand h-1 rounded-full" style={{ width: '89%' }} />
-                </div>
-              </div>
 
               <div className="mt-5 flex flex-wrap gap-2 text-xs font-medium text-neutral-700">
                 <span className="bg-white border border-neutral-200 px-3 py-1 rounded-md">Direct Wire Transfer Credit</span>
@@ -222,19 +207,19 @@ export const RewardsSection: React.FC<RewardsSectionProps> = ({ onOpenSiteVisit 
           </div>
 
           {/* Active Category Detail Panel (MNC Clean Architecture) */}
-          <div className="mt-8 bg-neutral-50/70 border border-neutral-200 rounded-xl p-7 sm:p-10">
+          <div className="mt-8 bg-neutral-50/70 border border-neutral-200 rounded-xl p-5 sm:p-10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
               
               <div className="lg:col-span-8">
-                <div className="flex items-center gap-4">
+                <div className="flex items-start sm:items-center gap-4">
                   <div className="w-12 h-12 rounded-lg bg-neutral-900 text-white flex items-center justify-center shrink-0">
                     {getRewardIcon(currentReward.iconName, 'w-5 h-5')}
                   </div>
-                  <div>
-                    <span className="text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-neutral-500">
+                  <div className="min-w-0">
+                    <span className="text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-[0.16em] sm:tracking-[0.2em] text-neutral-500">
                       Sector {currentReward.number} · {currentReward.subtitle}
                     </span>
-                    <h4 className="text-2xl sm:text-3xl font-medium text-neutral-950 font-['Cormorant_Garamond',serif] mt-0.5">
+                    <h4 className="text-xl sm:text-3xl font-medium text-neutral-950 font-['Cormorant_Garamond',serif] mt-0.5">
                       {currentReward.title}
                     </h4>
                   </div>
@@ -262,10 +247,10 @@ export const RewardsSection: React.FC<RewardsSectionProps> = ({ onOpenSiteVisit 
                     Privilege Redemption Protocol
                   </h5>
                   <ol className="space-y-2 text-xs text-neutral-600 list-decimal list-inside leading-relaxed">
-                    <li>Shortlist your verified Chennai or suburban property.</li>
-                    <li>Conduct your advisory site visit with TERVOONE.</li>
-                    <li>Upon booking confirmation, obtain your TERVOONE Client ID.</li>
-                    <li>Present your verified credential at partner counters or portals.</li>
+                    <li>Enquire with your name, phone, and place.</li>
+                    <li>Speak with the TERVOONE advisory desk.</li>
+                    <li>Complete your purchase with our support.</li>
+                    <li>Unlock client rewards and partner privileges.</li>
                   </ol>
                 </div>
 
@@ -291,21 +276,21 @@ export const RewardsSection: React.FC<RewardsSectionProps> = ({ onOpenSiteVisit 
         {showFlyerModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs">
             <div className="relative max-w-4xl w-full bg-white rounded-xl overflow-hidden shadow-2xl">
-              <div className="p-4 bg-white border-b border-neutral-200 text-neutral-900 flex items-center justify-between">
-                <div>
+              <div className="flex items-start justify-between gap-3 border-b border-neutral-200 bg-white p-4 text-neutral-900">
+                <div className="min-w-0">
                   <h4 className="font-bold text-sm text-neutral-900">Official TERVOONE Community Lifestyle Flyer</h4>
                   <p className="text-xs text-neutral-500">Authentic reference document provided by TERVOONE</p>
                 </div>
                 <button
                   onClick={() => setShowFlyerModal(false)}
-                  className="px-3 py-1 bg-neutral-100 hover:bg-neutral-200 text-xs font-semibold rounded-md text-neutral-700 cursor-pointer"
+                  className="shrink-0 cursor-pointer rounded-md bg-neutral-100 px-3 py-1 text-xs font-semibold text-neutral-700 hover:bg-neutral-200"
                 >
                   Close
                 </button>
               </div>
               <div className="p-2 max-h-[80vh] overflow-y-auto bg-neutral-100 flex justify-center">
                 <img
-                  src="/public/assets/aistudio/image_c0de0076.png"
+                  src="/assets/aistudio/image_c0de0076.png"
                   alt="TERVOONE Community Flyer"
                   className="w-full max-h-[75vh] object-contain rounded-md shadow-xs"
                 />

@@ -7,12 +7,25 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 7.5rem;
   }
   body {
     overflow-x: clip;
   }
+  img {
+    max-width: 100%;
+  }
   ::selection {
     background-color: #171717;
     color: #ffffff;
+  }
+}
+
+@keyframes lead-toast-progress {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
   }
 }

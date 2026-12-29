@@ -1,14 +1,13 @@
 import React, { useState } from 'react';
 import { ROADMAP_STEPS } from '../data/roadmap';
+import { ContactCtas } from './ContactCtas';
 import { MapPin, Heart, CheckSquare, Calendar, FileCheck, Key, Eye, CheckCircle2, ArrowRight } from 'lucide-react';
 
 interface RoadmapSectionProps {
-  onGoToListings: () => void;
   onOpenSiteVisit: () => void;
 }
 
 export const RoadmapSection: React.FC<RoadmapSectionProps> = ({
-  onGoToListings,
   onOpenSiteVisit
 }) => {
   const [activeStep, setActiveStep] = useState<number>(0);
@@ -34,7 +33,7 @@ export const RoadmapSection: React.FC<RoadmapSectionProps> = ({
   };
 
   return (
-    <section className="py-20 sm:py-28 bg-neutral-50/60 border-t border-b border-neutral-200 text-neutral-900">
+    <section className="py-14 sm:py-20 lg:py-28 bg-neutral-50/60 border-t border-b border-neutral-200 text-neutral-900">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header (MNC Editorial Layout) */}
@@ -43,7 +42,7 @@ export const RoadmapSection: React.FC<RoadmapSectionProps> = ({
             <span className="text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-neutral-500">
               Acquisition Roadmap · Advisory Lifecycle
             </span>
-            <h2 className="text-3xl sm:text-4xl lg:text-[2.6rem] font-medium text-neutral-950 tracking-tight mt-1 text-balance font-['Cormorant_Garamond',serif]">
+            <h2 className="text-[1.75rem] sm:text-4xl lg:text-[2.6rem] font-medium text-neutral-950 tracking-tight mt-1 text-balance font-['Cormorant_Garamond',serif]">
               Your Dream Property, Just 6 Simple Steps Away
             </h2>
             <p className="mt-3 text-sm sm:text-base text-neutral-600 max-w-2xl font-normal leading-relaxed">
@@ -51,18 +50,18 @@ export const RoadmapSection: React.FC<RoadmapSectionProps> = ({
             </p>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
-            {/* View Official Roadmap Document */}
+          <div className="flex w-full flex-col gap-3 md:w-auto md:flex-row md:flex-wrap md:items-center">
             <button
               onClick={() => setShowFlyerModal(true)}
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-neutral-800 bg-white border border-neutral-300 rounded-md hover:bg-neutral-100 transition-colors shadow-2xs cursor-pointer"
+              className="inline-flex w-full items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-neutral-800 bg-white border border-neutral-300 rounded-md hover:bg-neutral-100 transition-colors shadow-2xs cursor-pointer md:w-auto"
             >
               <Eye className="w-4 h-4 text-neutral-700" />
               <span>Inspect Official Roadmap</span>
             </button>
+            <ContactCtas size="sm" stacked />
             <button
               onClick={onOpenSiteVisit}
-              className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white bg-neutral-900 rounded-md hover:bg-neutral-800 transition-colors shadow-xs cursor-pointer"
+              className="inline-flex w-full items-center justify-center gap-2 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white bg-neutral-900 rounded-md hover:bg-neutral-800 transition-colors shadow-xs cursor-pointer md:w-auto"
             >
               <span>Begin With Step 01</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -92,7 +91,7 @@ export const RoadmapSection: React.FC<RoadmapSectionProps> = ({
                     {step.tagline}
                   </span>
                 </div>
-                <div className="font-semibold text-xs sm:text-sm mt-1.5 truncate">
+                <div className="font-semibold text-xs sm:text-sm mt-1.5 leading-snug">
                   {step.title}
                 </div>
               </button>
@@ -104,15 +103,15 @@ export const RoadmapSection: React.FC<RoadmapSectionProps> = ({
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
               
               <div className="lg:col-span-8">
-                <div className="flex items-center gap-4 min-w-0">
+                <div className="flex items-start sm:items-center gap-4 min-w-0">
                   <div className="w-12 h-12 rounded-lg bg-neutral-100 border border-neutral-200 flex items-center justify-center shrink-0">
                     {getStepIcon(ROADMAP_STEPS[activeStep].iconName)}
                   </div>
                   <div className="min-w-0">
-                    <span className="text-[11px] font-mono font-bold text-neutral-500 uppercase tracking-[0.2em]">
+                    <span className="text-[10px] sm:text-[11px] font-mono font-bold text-neutral-500 uppercase tracking-[0.16em] sm:tracking-[0.2em]">
                       Protocol Step 0{ROADMAP_STEPS[activeStep].stepNumber} · {ROADMAP_STEPS[activeStep].tagline}
                     </span>
-                    <h3 className="text-2xl sm:text-3xl font-medium text-neutral-950 font-['Cormorant_Garamond',serif] mt-0.5">
+                    <h3 className="text-xl sm:text-3xl font-medium text-neutral-950 font-['Cormorant_Garamond',serif] mt-0.5">
                       {ROADMAP_STEPS[activeStep].title}
                     </h3>
                   </div>
@@ -122,25 +121,15 @@ export const RoadmapSection: React.FC<RoadmapSectionProps> = ({
                   {ROADMAP_STEPS[activeStep].description}
                 </p>
 
-                <div className="mt-8 flex flex-wrap items-center gap-4">
-                  {activeStep <= 2 && (
-                    <button
-                      onClick={onGoToListings}
-                      className="px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white bg-neutral-900 hover:bg-neutral-800 rounded-md shadow-xs transition-colors cursor-pointer"
-                    >
-                      {ROADMAP_STEPS[activeStep].actionText}
-                    </button>
-                  )}
-                  {activeStep >= 3 && (
-                    <button
-                      onClick={onOpenSiteVisit}
-                      className="px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white bg-neutral-900 hover:bg-neutral-800 rounded-md shadow-xs transition-colors cursor-pointer"
-                    >
-                      {ROADMAP_STEPS[activeStep].actionText}
-                    </button>
-                  )}
+                <div className="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+                  <button
+                    onClick={onOpenSiteVisit}
+                    className="w-full px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white bg-neutral-900 hover:bg-neutral-800 rounded-md shadow-xs transition-colors cursor-pointer sm:w-auto"
+                  >
+                    {ROADMAP_STEPS[activeStep].actionText}
+                  </button>
 
-                  <span className="text-xs text-neutral-400 font-mono uppercase tracking-wider">
+                  <span className="text-center text-[10px] text-neutral-400 font-mono uppercase tracking-wider sm:text-left sm:text-xs">
                     FIND IT · SHORTLIST IT · VISIT IT · OWN IT
                   </span>
                 </div>
@@ -187,21 +176,21 @@ export const RoadmapSection: React.FC<RoadmapSectionProps> = ({
         {showFlyerModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs">
             <div className="relative max-w-4xl w-full bg-white rounded-xl overflow-hidden shadow-2xl">
-              <div className="p-4 bg-white border-b border-neutral-200 text-neutral-900 flex items-center justify-between">
-                <div>
+              <div className="flex items-start justify-between gap-3 border-b border-neutral-200 bg-white p-4 text-neutral-900">
+                <div className="min-w-0">
                   <h4 className="font-bold text-sm text-neutral-900">Official TERVOONE 6-Step Roadmap Flyer</h4>
                   <p className="text-xs text-neutral-500">Authentic reference document provided by TERVOONE</p>
                 </div>
                 <button
                   onClick={() => setShowFlyerModal(false)}
-                  className="px-3 py-1 bg-neutral-100 hover:bg-neutral-200 text-xs font-semibold rounded-md text-neutral-700 cursor-pointer"
+                  className="shrink-0 cursor-pointer rounded-md bg-neutral-100 px-3 py-1 text-xs font-semibold text-neutral-700 hover:bg-neutral-200"
                 >
                   Close
                 </button>
               </div>
               <div className="p-2 max-h-[80vh] overflow-y-auto bg-neutral-100 flex justify-center">
                 <img
-                  src="/public/assets/aistudio/image_e8c4d57e.png"
+                  src="/assets/aistudio/image_e8c4d57e.png"
                   alt="TERVOONE Roadmap Flyer"
                   className="w-full max-h-[75vh] object-contain rounded-md shadow-xs"
                 />

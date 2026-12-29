@@ -12,24 +12,24 @@ export const ROADMAP_STEPS: RoadmapStep[] = [
     stepNumber: '01',
     title: 'Choose Your Preferred Location',
     tagline: 'FIND IT',
-    description: 'Select your preferred city, area and location across Chennai North, South, Central or OMR to discover properties that match your exact living and commute needs.',
-    actionText: 'Filter by Chennai Zone',
+    description: 'Tell us your preferred city, area, and budget. Our advisory desk will guide the next conversation.',
+    actionText: 'Enquire Now',
     iconName: 'MapPin'
   },
   {
     stepNumber: '02',
     title: 'Add Your Favourite Properties',
     tagline: 'SAVE IT',
-    description: 'Save the verified properties you love into your personal shortlist and explore their brochures, legal vetting notes, and floor layouts whenever you want.',
-    actionText: 'Browse Curated Homes',
+    description: 'Share the kind of home or land you want. We help you understand the options that fit your requirement.',
+    actionText: 'Talk to an Advisor',
     iconName: 'Heart'
   },
   {
     stepNumber: '03',
     title: 'Shortlist the Right Property',
     tagline: 'SHORTLIST IT',
-    description: 'Compare your favourite options side-by-side, review the price-per-sq.ft details, verify RERA credentials, and select the home that matches your family budget.',
-    actionText: 'Compare Options',
+    description: 'Review the shortlisted options with our team, check the key details, and choose what matches your family budget.',
+    actionText: 'Enquire Now',
     iconName: 'CheckSquare'
   },
   {
