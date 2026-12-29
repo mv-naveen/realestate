@@ -24,6 +24,7 @@ export interface Property {
   bhk: number; // 0 for plots
   areaSqFt: number;
   imageUrl: string;
+  imageUrls?: string[];
   possession: string;
   reraId: string;
   featured?: boolean;

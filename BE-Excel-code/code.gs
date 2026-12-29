@@ -112,6 +112,7 @@ function handleRequest(e) {
         return;
       }
 
+      const imageUrls = splitUrls(record.imageurl);
       const property = {
         id: id,
         title: text(record.title),
@@ -124,7 +125,8 @@ function handleRequest(e) {
         pricePerSqFt: number(record.pricepersqft),
         bhk: number(record.bhk),
         areaSqFt: number(record.areasqft),
-        imageUrl: text(record.imageurl),
+        imageUrl: imageUrls[0] || "",
+        imageUrls: imageUrls,
         possession: text(record.possession),
         reraId: text(record.reraid),
         featured: isYes(record.featured),
@@ -497,6 +499,12 @@ function optionalNumber(value) {
 
 function splitList(value) {
   return String(value || "").split(/[|;]/).map(function (item) {
+    return item.trim();
+  }).filter(Boolean);
+}
+
+function splitUrls(value) {
+  return String(value || "").split(",").map(function (item) {
     return item.trim();
   }).filter(Boolean);
 }

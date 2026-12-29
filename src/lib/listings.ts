@@ -37,6 +37,17 @@ export async function fetchListings(query: ListingQuery, signal?: AbortSignal) {
   if (!data.success) throw new Error(data.error || 'Could not load properties');
   return {
     total: Number(data.total) || 0,
-    properties: (data.properties || []) as Property[]
+    properties: ((data.properties || []) as Property[]).map(withImages)
+  };
+}
+
+function withImages(property: Property): Property {
+  const listed = Array.isArray(property.imageUrls) ? property.imageUrls : [];
+  const imageUrls = listed.map((url) => String(url || '').trim()).filter(Boolean);
+  const urls = imageUrls.length ? imageUrls : (property.imageUrl ? [property.imageUrl] : []);
+  return {
+    ...property,
+    imageUrl: urls[0] || '',
+    imageUrls: urls
   };
 }

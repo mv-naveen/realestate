@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Property } from '../types';
 import { fetchDropdowns, fetchListings, LabeledValue } from '../lib/listings';
+import { CardPhoto } from './CardPhoto';
 import {
   MapPin,
   Search,
@@ -297,42 +298,10 @@ export const PropertyList: React.FC<PropertyListProps> = ({
             {properties.map((prop) => (
                 <div
                   key={prop.id}
-                  className="bg-white rounded-xl border border-neutral-200 overflow-hidden hover:border-neutral-400 transition-all flex flex-col justify-between group shadow-2xs"
+                  onClick={() => onSelectProperty(prop)}
+                  className="bg-white rounded-xl border border-neutral-200 overflow-hidden hover:border-neutral-400 transition-all flex flex-col justify-between group shadow-2xs cursor-pointer"
                 >
-                  {/* Image container */}
-                  <div className="relative aspect-16/10 overflow-hidden bg-neutral-100">
-                    <img
-                      src={prop.imageUrl}
-                      alt={prop.title}
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                    />
-                    
-                    {/* Dark gradient scrim */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-neutral-950/70 via-transparent to-transparent pointer-events-none" />
-
-                    {/* Zone & Category text markers */}
-                    <div className="absolute top-3 left-3 text-[10px] uppercase tracking-wider text-white font-semibold">
-                      <span className="bg-neutral-950/80 px-2.5 py-1 rounded backdrop-blur-xs">
-                        {prop.zone} · {prop.category}
-                      </span>
-                    </div>
-
-                    {/* Price and per sq ft overlay */}
-                    <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between text-white">
-                      <div>
-                        <div className="text-xl font-bold tracking-tight font-mono tabular-nums">
-                          {prop.priceDisplay}
-                        </div>
-                        <div className="text-[11px] text-neutral-200 font-mono">
-                          ₹{prop.pricePerSqFt.toLocaleString()} / sq.ft
-                        </div>
-                      </div>
-                      <div className="text-right text-[11px] text-neutral-200 font-medium">
-                        {prop.possession}
-                      </div>
-                    </div>
-                  </div>
+                  <CardPhoto property={prop} />
 
                   {/* Body Content */}
                   <div className="p-6 flex-1 flex flex-col justify-between">
@@ -377,7 +346,10 @@ export const PropertyList: React.FC<PropertyListProps> = ({
                     </div>
 
                     {/* Card Actions: Book Site Visit & View Details */}
-                    <div className="mt-6 pt-4 border-t border-neutral-100 flex items-center gap-2.5">
+                    <div
+                      className="mt-6 pt-4 border-t border-neutral-100 flex items-center gap-2.5"
+                      onClick={(event) => event.stopPropagation()}
+                    >
                       <button
                         onClick={() => onSelectProperty(prop)}
                         className="flex-1 py-2 px-3 text-xs font-semibold text-neutral-800 bg-neutral-100 hover:bg-neutral-200 rounded-md transition-colors cursor-pointer flex items-center justify-center gap-1.5 text-center"

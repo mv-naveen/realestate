@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowRight } from 'lucide-react';
+import { CardPhoto } from '../components/CardPhoto';
 import { Property } from '../types';
 import { fetchListings } from '../lib/listings';
 import { HeroSearch } from '../components/HeroSearch';
@@ -64,27 +65,10 @@ export function HomeView() {
             {featured.map((prop) => (
               <div
                 key={prop.id}
-                className="bg-white rounded-xl border border-neutral-200 overflow-hidden hover:border-neutral-400 transition-all flex flex-col justify-between group shadow-2xs"
+                onClick={() => inspectProperty(prop)}
+                className="bg-white rounded-xl border border-neutral-200 overflow-hidden hover:border-neutral-400 transition-all flex flex-col justify-between group shadow-2xs cursor-pointer"
               >
-                <div className="relative aspect-16/10 bg-neutral-100 overflow-hidden">
-                  <img
-                    src={prop.imageUrl}
-                    alt={prop.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-neutral-950/70 via-transparent to-transparent pointer-events-none" />
-                  <div className="absolute top-3 left-3 text-[10px] uppercase tracking-wider text-white bg-neutral-950/80 px-2.5 py-1 rounded font-semibold backdrop-blur-xs">
-                    {prop.zone} · {prop.category}
-                  </div>
-                  <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between text-white">
-                    <div className="font-mono text-xl font-bold tabular-nums">
-                      {prop.priceDisplay}
-                    </div>
-                    <div className="text-xs text-neutral-200 font-medium">
-                      {prop.possession}
-                    </div>
-                  </div>
-                </div>
+                <CardPhoto property={prop} />
 
                 <div className="p-6 flex-1 flex flex-col justify-between">
                   <div>
@@ -97,7 +81,10 @@ export function HomeView() {
                     </div>
                   </div>
 
-                  <div className="mt-6 pt-4 border-t border-neutral-100 flex items-center gap-2.5">
+                  <div
+                    className="mt-6 pt-4 border-t border-neutral-100 flex items-center gap-2.5"
+                    onClick={(event) => event.stopPropagation()}
+                  >
                     <button
                       onClick={() => inspectProperty(prop)}
                       className="flex-1 py-2 px-3 text-xs font-semibold text-neutral-800 bg-neutral-100 hover:bg-neutral-200 rounded-md transition-colors cursor-pointer text-center"
